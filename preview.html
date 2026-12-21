@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Pixel Sprite Animator · Inspector</title>
+<style>
+  :root{--bg:#061318;--card:#0c222a;--line:#27535c;--mint:#9ef5c3;--txt:#e6f4ee}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif;padding:24px;display:grid;place-items:center}
+  main{width:min(760px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+  h1{margin:0 0 12px;font-size:22px;color:var(--mint)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  canvas{image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;background:#092a36;display:block;margin:14px auto}
+  input,select{background:#06171d;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+</style>
+<main>
+  <h1>Sprite Atlas Inspector (v3.0)</h1>
+  <div class="row">
+    <label>Sheet PNG: <input id="png" type="file" accept="image/png"></label>
+    <label>Size: <input id="sz" type="number" value="64" style="width:70px"></label>
+    <label>FPS: <input id="fps" type="number" value="14" style="width:70px"></label>
+    <label>Row: <input id="row" type="number" value="0" min="0" style="width:60px"></label>
+    <label>Bg: <select id="bg"><option value="#092a36">Ocean</option><option value="#2c4a2e">Land</option><option value="#111111">Dark</option></select></label>
+  </div>
+  <canvas id="cv" width="256" height="256"></canvas>
+</main>
+<script>
+let img=null,f=0,last=0;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+document.getElementById('png').onchange=e=>{
+  let file=e.target.files[0];if(!file)return;
+  let u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{img=im;f=0};im.src=u;
+};
+document.getElementById('bg').onchange=e=>cv.style.background=e.target.value;
+function loop(t){
+  requestAnimationFrame(loop);
+  if(!img)return;
+  let sz=+document.getElementById('sz').value||64;
+  let fps=+document.getElementById('fps').value||14;
+  let row=+document.getElementById('row').value||0;
+  let cols=Math.max(1,Math.floor(img.width/sz));
+  if(t-last>1000/fps){f=(f+1)%cols;last=t;}
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img,f*sz,row*sz,sz,sz,0,0,cv.width,cv.height);
+}
+requestAnimationFrame(loop);
+</script>
+</html>

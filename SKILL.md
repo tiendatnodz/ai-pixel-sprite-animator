@@ -1,45 +1,34 @@
 ---
 name: ai-pixel-sprite-animator
-description: Production-grade skill to convert static AI-generated images into crisp, de-haloed, palette-quantized, multi-frame animated 2D pixel-art sprite sheets with engine metadata.
+description: Ultimate v3.0 AI Skill to convert static AI-generated images into multi-state 2D pixel-art sprite atlases with auto de-halo, 1px pixel outlines, palette quantization, hit/death VFX, engine JSON metadata, and an interactive HTML5 inspector.
 ---
 
-# AI Pixel Sprite Animator Skill (v2.0)
+# AI Pixel Sprite Animator Skill (v3.0 Ultimate)
 
-Use this skill to transform any static AI-generated image into an authentic, engine-ready 2D pixel-art sprite sheet.
+Transform any static AI-generated image into a complete, multi-animation 2D pixel-art sprite atlas ready for SDL3, Godot, Unity, Phaser, or HTML5 Canvas.
 
-## 1. Prompting Strategy (Before Generation)
-- Always request a **single centered subject** on a **solid, uniform background** (pure white or pure magenta `#FF00FF`).
-- Explicitly forbid text, UI, drop shadows, and ground planes: `no text, no UI, no shadow, crisp pixel edges`.
-- Match the camera angle of the target game (`top-down 3/4` for RPGs, `side-view` for platformers).
+## 1. Prompting Rules
+- Request a **single centered subject** on a **solid uniform background** (pure white or `#FF00FF`), `no text, no UI, no shadow, crisp pixel edges`.
 
-## 2. Animation Mode Decision Matrix
-Choose `--mode` based on the creature/object type:
-- `swim`: Sea monsters, fish, serpents, eels (full-body sinusoidal S-wave + dynamic tilt + bioluminescent pulse).
-- `walk`: Characters, crabs, land mobs (rhythmic stride bob + subtle horizontal sway).
-- `attack`: Bosses, melee units (wind-up pull-back + fast forward lunge + impact flash).
-- `idle`: NPCs, standing units (gentle breathing squash/bob).
-- `float`: Ghosts, jellyfish, drones, orbs (smooth vertical/horizontal hover).
+## 2. Animation Modes
+- `swim`: Full-body sinusoidal S-wave + tilt + bioluminescent scale pulse.
+- `walk`: Rhythmic stride bob + subtle sway.
+- `attack`: Wind-up pull-back + fast forward lunge + impact flash.
+- `idle`: Gentle breathing bob.
+- `float`: Smooth hover.
+- `hit`: Damage flash + knockback shake.
+- `death`: Pixel-dissolve & fade out.
 
-## 3. Running the Upgraded CLI
+## 3. Single-Row or Multi-Row Master Atlas (`--atlas`)
+Generate a **single animation**:
 ```bash
-python scripts/make_sprite_sheet.py input.png \
-  --out sheet.png \
-  --size 64 \
-  --frames 16 \
-  --mode swim \
-  --colors 32 \
-  --meta sheet.json \
-  --gif preview.gif
+python scripts/make_sprite_sheet.py input.png --out swim.png --size 64 --frames 16 --mode swim --outline --colors 32 --gif preview.gif
 ```
 
-### Key Flags
-- `--tolerance 38`: Euclidean color distance for corner-sampled background removal (handles off-white, dark, or chroma backgrounds).
-- `--colors 32`: Quantizes smooth AI gradients into an authentic 32-color retro pixel-art palette.
-- `--submerge`: Applies deep-water teal tinting + 85% alpha for underwater entities.
-- `--meta sheet.json`: Exports frame dimensions, count, and recommended FPS for engines.
+Generate a **complete Multi-State Boss/Character Atlas** (rows: `idle,swim,attack,hit,death`):
+```bash
+python scripts/make_sprite_sheet.py input.png --out atlas.png --size 64 --frames 12 --atlas idle,swim,attack,hit,death --outline --colors 32 --meta atlas.json --gif preview.gif
+```
 
-## 4. Mandatory Quality Gate (Self-Verification)
-Before delivering to the user, **always** verify:
-1. Output image dimensions equal `(size * frames) x size`.
-2. Background is 100% transparent with no white/dark edge halo.
-3. Inspect `--gif preview.gif` to confirm smooth looping and lively motion.
+## 4. Visual Inspection
+Open `preview.html` in any browser and drag-and-drop `atlas.png` + `atlas.json` to inspect every row at `1x–8x` pixel-perfect zoom over Ocean, Land, or Dark backgrounds.
