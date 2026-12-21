@@ -13,7 +13,7 @@ from typing import Iterable
 
 from PIL import Image, ImageChops, ImageEnhance, ImageOps
 
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 MODES = ("idle", "swim", "walk", "float", "attack", "hit", "death")
 ALIASES = {"hover": "float"}
 
