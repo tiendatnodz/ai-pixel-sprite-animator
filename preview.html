@@ -1,50 +1,48 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Pixel Sprite Animator · Inspector</title>
+<title>Pixel Sprite Atlas Inspector</title>
 <style>
-  :root{--bg:#061318;--card:#0c222a;--line:#27535c;--mint:#9ef5c3;--txt:#e6f4ee}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif;padding:24px;display:grid;place-items:center}
-  main{width:min(760px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
-  h1{margin:0 0 12px;font-size:22px;color:var(--mint)}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  canvas{image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;background:#092a36;display:block;margin:14px auto}
-  input,select{background:#06171d;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+:root{color-scheme:dark;--bg:#07111c;--panel:#101e2c;--line:#294359;--ink:#e8f1f7;--muted:#9bb0c3;--mint:#9df0c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10263a,var(--bg) 65%);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px}
+main{max-width:1000px;margin:auto}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}h1{color:var(--mint);margin:0;font-size:clamp(24px,4vw,38px)}p{color:var(--muted);margin:8px 0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.control{display:grid;gap:3px;color:var(--muted);font-size:12px}input,select,button{font:inherit;color:var(--ink);background:#0a1724;border:1px solid var(--line);border-radius:8px;padding:8px 10px}input[type=number]{width:86px}input[type=range]{padding:0;accent-color:var(--mint)}button{cursor:pointer}button:hover{border-color:var(--mint)}.stage{display:grid;place-items:center;min-height:410px;background-color:#0c2631;background-image:linear-gradient(45deg,#14323c 25%,transparent 25%),linear-gradient(-45deg,#14323c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#14323c 75%),linear-gradient(-45deg,transparent 75%,#14323c 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}canvas{image-rendering:pixelated;max-width:min(82vw,640px);max-height:70vh;width:384px;height:384px}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font:12px ui-monospace,monospace}.drop{border:1px dashed #45647d;border-radius:10px;padding:10px 14px}.drop.over{border-color:var(--mint);background:#142c32}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.range{min-width:200px;flex:1}
 </style>
-<main>
-  <h1>Sprite Atlas Inspector (v3.0)</h1>
-  <div class="row">
-    <label>Sheet PNG: <input id="png" type="file" accept="image/png"></label>
-    <label>Size: <input id="sz" type="number" value="64" style="width:70px"></label>
-    <label>FPS: <input id="fps" type="number" value="14" style="width:70px"></label>
-    <label>Row: <input id="row" type="number" value="0" min="0" style="width:60px"></label>
-    <label>Bg: <select id="bg"><option value="#092a36">Ocean</option><option value="#2c4a2e">Land</option><option value="#111111">Dark</option></select></label>
-  </div>
-  <canvas id="cv" width="256" height="256"></canvas>
+</head>
+<body><main>
+<div class="top"><div><h1>Pixel Sprite Inspector</h1><p>Preview a row-major sprite atlas at crisp nearest-neighbor scale. Works offline.</p></div><label class="drop" id="drop">Drop atlas PNG here <input id="png" type="file" accept="image/png"></label></div>
+<section class="panel">
+<div class="controls">
+<label class="control">Frame size <input id="size" type="number" min="16" value="64"></label>
+<label class="control">FPS <input id="fps" type="number" min="1" max="60" value="12"></label>
+<label class="control">Animation row <select id="row"><option value="0">Row 0</option></select></label>
+<label class="control">Background <select id="bg"><option value="#0c2631">Ocean</option><option value="#263b2d">Land</option><option value="#121212">Dark</option><option value="#f3f3f3">Light</option></select></label>
+<button id="play">Pause</button><button id="prev" title="Previous frame">◀</button><button id="next" title="Next frame">▶</button>
+</div>
+<div class="stage" id="stage"><canvas id="canvas" width="384" height="384"></canvas></div>
+<div class="row" style="margin-top:12px"><label class="control range">Frame <input id="frame" type="range" min="0" max="0" value="0"></label><label class="control">Metadata JSON <input id="json" type="file" accept="application/json"></label></div>
+<div class="meta"><span id="status">Choose an atlas PNG to begin.</span><span id="counter">—</span></div>
+</section>
 </main>
 <script>
-let img=null,f=0,last=0;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-document.getElementById('png').onchange=e=>{
-  let file=e.target.files[0];if(!file)return;
-  let u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{img=im;f=0};im.src=u;
-};
-document.getElementById('bg').onchange=e=>cv.style.background=e.target.value;
-function loop(t){
-  requestAnimationFrame(loop);
-  if(!img)return;
-  let sz=+document.getElementById('sz').value||64;
-  let fps=+document.getElementById('fps').value||14;
-  let row=+document.getElementById('row').value||0;
-  let cols=Math.max(1,Math.floor(img.width/sz));
-  if(t-last>1000/fps){f=(f+1)%cols;last=t;}
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.drawImage(img,f*sz,row*sz,sz,sz,0,0,cv.width,cv.height);
-}
-requestAnimationFrame(loop);
+(()=>{
+const $=s=>document.querySelector(s),canvas=$('#canvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+let image=null,frame=0,last=0,playing=true,animations=null;
+function setRows(count){const sel=$('#row'),old=Number(sel.value)||0;sel.innerHTML='';for(let i=0;i<count;i++){const o=document.createElement('option');o.value=i;o.textContent=animations?Object.keys(animations).find(k=>animations[k].row===i)||`Row ${i}`:`Row ${i}`;sel.append(o)}sel.value=Math.min(old,count-1)}
+function metrics(){if(!image)return null;const size=Math.max(16,Number($('#size').value)||64),cols=Math.max(1,Math.floor(image.width/size)),rows=Math.max(1,Math.floor(image.height/size));return{size,cols,rows}}
+function loadFile(file){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{image=im;frame=0;const m=metrics();setRows(m.rows);$('#frame').max=m.cols-1;$('#frame').value=0;$('#status').textContent=`${im.width}×${im.height} PNG · ${m.cols} frames × ${m.rows} rows`;URL.revokeObjectURL(url);drawFrame()};im.onerror=()=>{URL.revokeObjectURL(url);$('#status').textContent='Could not load that image.'};im.src=url}
+$('#png').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('#json').addEventListener('change',async e=>{try{const data=JSON.parse(await e.target.files[0].text());animations=data.animations||null;if(data.frameWidth)$('#size').value=data.frameWidth;if(image){setRows(metrics().rows);$('#status').textContent=`Metadata loaded · ${Object.keys(animations||{}).join(', ')||'row mapping ready'}`}}catch{ $('#status').textContent='Metadata JSON is invalid.' }});
+const drop=$('#drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>loadFile([...e.dataTransfer.files].find(f=>f.type==='image/png')));
+$('#size').addEventListener('change',()=>{if(image){const m=metrics();setRows(m.rows);$('#frame').max=m.cols-1;frame=Math.min(frame,m.cols-1)}});
+$('#fps').addEventListener('change',()=>$('#fps').value=Math.max(1,Math.min(60,Number($('#fps').value)||12)));
+$('#row').addEventListener('change',drawFrame);$('#frame').addEventListener('input',e=>{frame=Number(e.target.value);drawFrame()});$('#bg').addEventListener('change',e=>$('.stage').style.backgroundColor=e.target.value);
+$('#play').addEventListener('click',()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Play'});
+$('#prev').addEventListener('click',()=>step(-1));$('#next').addEventListener('click',()=>step(1));function step(delta){if(!image)return;frame=(frame+delta+metrics().cols)%metrics().cols;$('#frame').value=frame;draw()}
+function drawFrame(t=0){if(!image)return;const m=metrics();if(playing&&t-last>=1000/(Number($('#fps').value)||12)){frame=(frame+1)%m.cols;$('#frame').value=frame;last=t}const r=Math.min(m.rows-1,Number($('#row').value)||0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,frame*m.size,r*m.size,m.size,m.size,0,0,canvas.width,canvas.height);$('#counter').textContent=`row ${r+1}/${m.rows} · frame ${frame+1}/${m.cols}`}
+function tick(t){drawFrame(t);requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+})();
 </script>
-</html>
+</body></html>
