@@ -7,7 +7,9 @@ description: Ultimate v3.0 AI Skill to convert static AI-generated images into m
 
 Transform any static AI-generated image into a complete, multi-animation 2D pixel-art sprite atlas ready for SDL3, Godot, Unity, Phaser, or HTML5 Canvas.
 
-## 1. Prompting Rules
+## 1. MANDATORY Step 1: Generate 1 Asset with AI First
+- **REQUIRED:** Before running any Python script, the AI agent **MUST** call its image generation tool (e.g. `generate_image`) to create 1 static 2D pixel-art asset first (unless the user explicitly supplied an existing image file).
+- Request a **single centered subject** on a **solid uniform background** (pure white or `#FF00FF`), `no text, no UI, no shadow, crisp pixel edges`.
 - Request a **single centered subject** on a **solid uniform background** (pure white or `#FF00FF`), `no text, no UI, no shadow, crisp pixel edges`.
 
 ## 2. Animation Modes
